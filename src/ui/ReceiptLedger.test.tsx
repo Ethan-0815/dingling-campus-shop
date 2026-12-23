@@ -87,3 +87,21 @@ it('无限局开业前主动结束，没有虚构流水，保留期末采购', (
   expect(page).toMatch(/期末现金¥124.*期末库存估值.*¥6.*两边对得上/);
   expect(page).toContain('尚未营业');
 });
+
+const reason = (s: GameState) => receipt(settleDay(s)).match(/<p class="receipt-reason">([^<]*)<\/p>/)?.[1] ?? '';
+it('小票一句话说明高价滞销，不把校情变化当成降价能多卖的件数', () => {
+  const stock = buyStock(createGame('drinks', 2), 'water', 8).state;
+  expect(reason(updatePrice(stock, 'water', 99))).toMatch(/矿泉水.*售价.*一件也没卖出/);
+});
+it('解释已备货商品的缺货与租金，不拿未进货的商品凑数', () => {
+  const s = createGame('drinks', 2);
+  expect(reason(buyStock(s, 'water', 1).state)).toMatch(/矿泉水.*缺货.*11 件.*租金/);
+  expect(reason(s)).toMatch(/没备货.*租金.*¥59/);
+  expect(reason(buyStock(s, 'water', 20).state)).toMatch(/毛利 ¥12.*租金 ¥59/);
+});
+it('盈利时解释校情给实际成交带来的帮助', () => {
+  const s = createGame('drinks', 2, 7, 'easy');
+  s.eventOrder[0] = 'sports-meet';
+  const stock = buyStock(s, 'sports-drink', 18).state;
+  expect(reason(stock)).toMatch(/运动会.*运动饮料.*多卖.*件/);
+});

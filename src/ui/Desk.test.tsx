@@ -18,10 +18,12 @@ function renderDesk(state: game.GameState) {
   );
 }
 
-it('经营台保留逐件确认和预测，只在仓库显示库存与清仓', () => {
+it('经营台显示现有库存和今天进货，清仓仍只在仓库显示', () => {
   const html = renderDesk(game.createGame('drinks', 7));
   expect(html).toContain('仓库');
-  expect(html).not.toMatch(/现有库存|可售上限|库存进价|七折|临期/);
+  expect(html).toContain('现有库存');
+  expect(html).toContain('本日已进');
+  expect(html).not.toMatch(/可售上限|库存进价|七折|临期/);
   expect(html.match(/确认进货<\/span>/g)).toHaveLength(5);
   for (const label of [
     '今日校情',
@@ -31,11 +33,40 @@ it('经营台保留逐件确认和预测，只在仓库显示库存与清仓', (
     '期望需求',
     '需求区间',
     '市场参考',
-    '本日已进',
     '每件毛利',
     '今日租金',
   ])
     expect(html.replace(/<[^>]+>/g, '')).toContain(label);
+});
+
+it('次日经营台显示上日结转的现有库存', () => {
+  let state = game.createGame('drinks', 0);
+  state = game.updatePrice(state, 'water', 99);
+  state = game.buyStock(state, 'water', 3).state;
+  state = game.acknowledgeReceipt(game.settleDay(state));
+  expect(state.inventory.water).toBe(3);
+  const row = renderDesk(state).match(/<article class="ledger-row[^]*?<\/article>/)?.[0] ?? '';
+  expect(row).toContain('现有库存');
+  expect(row).toContain('>3 件<');
+  expect(row).toContain('本日已进');
+  expect(row).toContain('>0 件<');
+});
+
+it('仓库容量用尽后禁用数量输入和确认进货按钮', () => {
+  const state = game.buyStock(game.createGame('drinks', 0), 'water', 38).state;
+  const row = renderDesk(state).match(/<article class="ledger-row[^]*?<\/article>/)?.[0] ?? '';
+  expect(row).toMatch(/class="qty-input"[^>]*disabled/);
+  expect(row).toMatch(/class="btn btn--buy"[^>]*disabled/);
+  expect(row).not.toMatch(/class="price-input"[^>]*disabled/);
+  const partial = game.buyStock(game.createGame('stationery', 0), 'gel-pen', 49).state;
+  const rows = renderDesk(partial).match(/<article class="ledger-row[^]*?<\/article>/g)!;
+  expect(rows[0]).not.toMatch(/class="qty-input"[^>]*disabled/);
+  expect(rows[1]).toMatch(/class="qty-input"[^>]*disabled/);
+});
+
+it('期望需求固定显示一位小数', () => {
+  const row = renderDesk(game.createGame('drinks', 0)).match(/<article class="ledger-row[^]*?<\/article>/)?.[0] ?? '';
+  expect(row).toMatch(/class="forecast-main"[^]*?<strong>12\.0 件/);
 });
 it.each([
   [7, 1],

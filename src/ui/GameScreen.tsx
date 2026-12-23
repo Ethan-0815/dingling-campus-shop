@@ -15,6 +15,7 @@ import {
   getProduct,
   getStore,
   getTotalAssets,
+  getUsedCapacity,
   settleDay,
   updatePrice,
 } from '../game/v2';
@@ -108,6 +109,8 @@ function ProductLedgerRow({ state, product, disabled, onPriceChange, onBuy }: Ro
   const credit = !!state.rescueDay && state.creditRemaining > 0;
   const budget = credit ? state.creditRemaining : state.cash;
   const maxAffordable = getMaxPurchase(state, product.id, credit);
+  const freeSpace = getStore(state.storeId).capacity - getUsedCapacity(state);
+  const purchaseDisabled = disabled || freeSpace < product.space;
 
   const [priceDraft, setPriceDraft] = useState(String(price));
   const cancelPrice = useRef(false);
@@ -321,7 +324,7 @@ function ProductLedgerRow({ state, product, disabled, onPriceChange, onBuy }: Ro
           <div className="forecast-main">
             <span>
               <span><span className="desk-detail">期望</span>需求</span>
-              <strong>{+forecast.expectedDemand.toFixed(1)} 件</strong>
+              <strong>{forecast.expectedDemand.toFixed(1)} 件</strong>
             </span>
             <span className="forecast-range">
               <span><span className="desk-detail">需求</span>区间</span>
@@ -340,9 +343,8 @@ function ProductLedgerRow({ state, product, disabled, onPriceChange, onBuy }: Ro
 
       <div className="stock-cell">
         <div className="stock-readout">
-          <span>
-            <span className="desk-detail">本日</span>已进 <strong>{purchasedToday} 件</strong>
-          </span>
+          <span><span className="desk-detail">现有库存</span><span className="compact-label">库存</span> <strong>{state.inventory[product.id]} 件</strong></span>
+          <span><span className="desk-detail">本日已进</span><span className="compact-label">已进</span> <strong>{purchasedToday} 件</strong></span>
           {credit && <strong>紧急额度 {jiao(budget)}</strong>}
         </div>
         <div className="buy-line">
@@ -351,7 +353,7 @@ function ProductLedgerRow({ state, product, disabled, onPriceChange, onBuy }: Ro
             type="button"
             className="stepper-btn stepper-btn--small"
             onClick={qtyButtonDown}
-            disabled={disabled || qtyParsed === null || qtyParsed <= 1}
+            disabled={purchaseDisabled || qtyParsed === null || qtyParsed <= 1}
             aria-label={`${product.name}进货数量减 1 件`}
           >
             <MinusIcon size={16} />
@@ -365,7 +367,7 @@ function ProductLedgerRow({ state, product, disabled, onPriceChange, onBuy }: Ro
               onChange={(event) => handleQtyInput(event.target.value)}
               onBlur={normalizeQty}
               onKeyDown={handleQtyKeyDown}
-              disabled={disabled}
+              disabled={purchaseDisabled}
               aria-label={`${product.name}进货数量，正整数件`}
               aria-invalid={qtyParsed === null || undefined}
               autoComplete="off"
@@ -377,7 +379,7 @@ function ProductLedgerRow({ state, product, disabled, onPriceChange, onBuy }: Ro
             type="button"
             className="stepper-btn stepper-btn--small"
             onClick={qtyButtonUp}
-            disabled={disabled || qtyParsed === null || maxAffordable <= qtyParsed}
+            disabled={purchaseDisabled || qtyParsed === null || maxAffordable <= qtyParsed}
             aria-label={`${product.name}进货数量加 1 件`}
           >
             <PlusIcon size={16} />
@@ -386,7 +388,7 @@ function ProductLedgerRow({ state, product, disabled, onPriceChange, onBuy }: Ro
             type="button"
             className="btn btn--buy"
             onClick={confirmBuy}
-            disabled={disabled || qtyParsed === null || totalCost === null}
+            disabled={purchaseDisabled || qtyParsed === null || totalCost === null}
           >
             <PlusIcon size={17} />
             <span className="buy-copy">
@@ -402,7 +404,9 @@ function ProductLedgerRow({ state, product, disabled, onPriceChange, onBuy }: Ro
           </p>
         )}
         <p className={`buy-hint${totalCost !== null && !affordable ? ' is-short' : ''}`}>
-          {qtyParsed === null
+          {freeSpace < product.space
+            ? freeSpace === 0 ? '仓库已满，暂时不能进货。' : '剩余仓位放不下这件商品。'
+            : qtyParsed === null
             ? `请输入正整数件数；可用 ${jiao(budget)}，最多可进 ${maxAffordable} 件。`
             : totalCost === null
               ? '数量过大，请分几次进货。'

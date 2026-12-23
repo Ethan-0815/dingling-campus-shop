@@ -36,6 +36,35 @@ function dailyNote(record: DayRecord) {
   return `主要扣减 · ${main.name} ${jiao(main.value)}`;
 }
 
+function explainProfit(record: DayRecord) {
+  const { lines, profit, rentDue, spoilageCost } = record;
+  const gross = record.totalRevenue - record.totalCogs;
+  if (profit === 0) return gross === 0 ? '今天没有净进账，也没有亏钱。' : '卖货的毛利刚好抵了当天的开支。';
+  if (profit > 0) {
+    const best = lines.reduce((a, b) => a.grossProfit >= b.grossProfit ? a : b);
+    // 同价、同库存、同一次随机抽样。清仓有两档售价，不做单价推算。
+    const extra = best.sold - Math.min(best.stockBeforeSale, best.noEventDemand);
+    if (best.clearancePrice === null && extra > 0)
+      return `${getEvent(record.eventId).name}让${best.name}多卖了 ${extra} 件，多赚了 ${yuan(extra * best.unitMargin)}。`;
+    return `今天靠${best.name}赚得最多，卖了 ${best.sold} 件，贡献了 ${jiao(best.grossProfit)} 毛利。`;
+  }
+  if (spoilageCost > 0 && (spoilageCost >= rentDue || profit + spoilageCost >= 0))
+    return `有 ${lines.reduce((n, l) => n + l.spoiled, 0)} 件货过期，损失了 ${jiao(spoilageCost)}。`;
+  const worst = lines.reduce((a, b) => a.grossProfit <= b.grossProfit ? a : b);
+  if (worst.grossProfit < 0 && gross <= 0)
+    return `${worst.name}卖得比进价低，光这一项就亏了 ${jiao(-worst.grossProfit)}。`;
+  const stocked = lines.filter(l => l.stockBeforeSale > 0);
+  if (!stocked.length) return `今天没备货，没收入也要付租金 ${jiao(rentDue)}。`;
+  const high = stocked.find(l => l.clearancePrice === null && l.priceFactor === 0);
+  if (high && gross <= 0) return `${high.name}售价 ${yuan(high.price)} 太高，一件也没卖出。`;
+  const short = stocked.filter(l => l.stockout && l.unitMargin > 0)
+    .sort((a, b) => (b.demand - b.sold) * b.unitMargin - (a.demand - a.sold) * a.unitMargin)[0];
+  if (short && gross < rentDue)
+    return `${short.name}缺货，少卖了 ${short.demand - short.sold} 件，今天的毛利没能盖过租金。`;
+  if (gross < rentDue) return `今天的毛利 ${jiao(gross)} 不够付租金 ${jiao(rentDue)}。`;
+  return `毛利 ${jiao(gross)} 没能抵过租金和报损合计的 ${jiao(rentDue + spoilageCost)}。`;
+}
+
 function deltaText(delta: number): string {
   if (delta > 0) return `多 ${delta} 件`;
   if (delta < 0) return `少 ${Math.abs(delta)} 件`;
@@ -173,6 +202,7 @@ export function ReceiptDialog({
                 {record.achievements.length > 0 && <b>今日成就 · {record.achievements.map(id => achievementNames[id]).join('、')}</b>}
                 {record.rescueDay && !record.debt && <b>欠款已还清</b>}
               </p>
+              <p className="receipt-reason">{explainProfit(record)}</p>
             </div>
           </header>
 

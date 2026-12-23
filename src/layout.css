@@ -240,7 +240,10 @@
 .margin-chip, .price-note, .stock-meta, .forecast-note, .buy-hint { font-size: clamp(11.5px,.87vw,16px); }
 .stock-meta strong { font-size: 1.12em; }
 .stock-number strong { font-size: clamp(26px,2.1vw,42px); }
-.stock-readout { justify-content: space-between; gap: 5px; margin-bottom: var(--section-gap); }
+.stock-readout { justify-content: space-between; flex-wrap: wrap; gap: 3px; margin-bottom: var(--section-gap); font-size: clamp(12px, .94vw, 16px); }
+.stock-readout > span { white-space: nowrap; }
+.qty-input-wrap:has(input:disabled) { opacity: .6; }
+.qty-input:disabled { cursor: not-allowed; }
 .price-control, .buy-line { gap: clamp(6px,.65vw,12px); }
 .price-input-wrap, .qty-input-wrap { flex: 1; min-width: 0; width: auto; }
 .stepper-btn, .price-input-wrap, .qty-input-wrap { height: clamp(36px,4.9vh,56px); }
@@ -458,7 +461,8 @@
   .price-control { grid-row: 3; }
   .buy-prefix { grid-area: 2 / 5 / 3 / 6; }
   .desk-pages .stock-readout {
-    grid-area: 2 / 6 / 3 / -1;
+    grid-area: 2 / 5 / 3 / -1;
+    padding-left: 29px;
     margin: 0;
     min-height: 0;
     align-items: end;

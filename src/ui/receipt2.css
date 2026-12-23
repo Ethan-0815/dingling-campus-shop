@@ -23,6 +23,7 @@
 .receipt-totals .is-loss, .balance-row strong.debt-due, .receipt-totals b { color: var(--seal-strong); }
 .receipt-totals span, .receipt-totals b { display: inline-block; margin-left: 8px; }
 .receipt-totals p { flex: 1 1 220px; line-height: 1.6; color: var(--ink-soft); }
+.receipt-totals .receipt-reason { flex-basis: 100%; color: var(--ink); }
 .receipt-sales-table td small { display: block; font-size: 11px; color: var(--seal-strong); }
 
 .receipt-cashbridge .cashbridge-flow {
