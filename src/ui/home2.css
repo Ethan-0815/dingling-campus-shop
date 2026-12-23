@@ -1,0 +1,149 @@
+/* 左页的开店登记栏，沿用封面油印线和店铺印色。 */
+.start-screen .home-plan {
+  max-width: 560px;
+  width: 94%;
+  margin: clamp(10px, 1.7vh, 24px) auto 0;
+  padding: 12px clamp(10px, 1.4vw, 22px) 10px;
+  border: 2px solid var(--ink);
+  border-radius: 5px 9px 6px 10px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 22px, #17353b0a 22px 23px),
+    var(--paper-light);
+  box-shadow: 3px 4px 0 #17353b35;
+}
+.home-plan .plan-group { margin: 0; padding: 0; min-width: 0; border: none; }
+.home-plan .plan-group + .plan-group { margin-top: 8px; }
+.home-plan legend {
+  float: left;
+  text-align: left;
+  padding: 0;
+  min-width: 5em;
+  font: 400 clamp(15px,1.28vw,20px)/38px var(--font-display);
+}
+.home-plan .plan-options { display: flex; gap: 6px; }
+.home-plan button {
+  border: 1.5px solid var(--line-strong);
+  border-radius: 5px;
+  flex: 1;
+  white-space: nowrap;
+  background: var(--paper-bright);
+  color: var(--ink);
+  font-size: clamp(13px,.98vw,16px);
+  font-weight: 700;
+  min-height: 38px;
+  padding: 4px 3px;
+}
+.home-plan button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  outline: 1px dashed #fff9e3a3;
+  outline-offset: -4px;
+}
+.home-plan button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.home-plan .plan-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: clamp(13px, 1vw, 18px);
+}
+.home-plan .plan-note b { color: var(--accent-strong); }
+.start-screen .store-tickets { gap: clamp(10px, 1.3vh, 20px); }
+.start-screen .store-ticket { container-type: inline-size; }
+.start-screen .ticket-body { min-width: 0; padding: 8px 12px 10px; }
+.start-screen .ticket-goods {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-top: 6px;
+  margin-top: 6px;
+  gap: 3px;
+}
+.start-screen .ticket-good { gap: 4px; }
+.start-screen .ticket-good svg { flex: none; width: clamp(25px, 5.3cqw, 46px); }
+.start-screen .ticket-good-words { line-height: 1.35; }
+.start-screen .ticket-good-name { font-size: clamp(12px,2.1cqw,18px); }
+.start-screen .ticket-good-price { font-size: clamp(11px,1.73cqw,14px); }
+.start-screen .ticket-good-price span + span::before { content: '/ '; }
+.start-screen .start-action { padding-top: clamp(14px, 2vh, 24px); flex-wrap: wrap; }
+.start-screen .btn--hero-cta { min-height: clamp(48px,6vh,74px); }
+.start-screen .hero-art { max-width: min(100%, 72vh); }
+.start-screen .hero-title-row { margin-bottom: .1em; }
+@container (width < 625px) {
+  .start-screen .ticket-good {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 2px;
+  }
+  .start-screen .ticket-good svg { width: 30px; }
+}
+@container (width < 435px) {
+  .start-screen .ticket-good-price span { display: block; }
+  .start-screen .ticket-good-price span + span::before { content: none; }
+  .start-screen .ticket-good svg { width: 30px; }
+}
+@media (min-width: 960px) and (min-aspect-ratio: 1/1) {
+  .start-screen .home-main {
+    grid-template-columns: minmax(0, .94fr) minmax(450px, 1.06fr);
+    column-gap: 3vw;
+    padding-top: clamp(15px,2.4vh,50px);
+  }
+  .start-screen .picker-heading { margin-bottom: 12px; }
+  .start-screen .hero-title-row { font-size: min(8vw, 12.5vh); }
+  .start-screen .hero-lead { margin-top: .65em; }
+  .start-screen .home-footnote { margin-top: 14px; }
+}
+@media (min-width: 960px) and (min-aspect-ratio: 1/1) and (max-height: 930px) {
+  .start-screen .home-main { padding-top: 12px; }
+  .start-screen .home-masthead { padding-block: 9px; }
+  .start-screen .ticket-body { padding: 5px 8px; }
+  .start-screen .ticket-goods { padding-top: 4px; margin-top: 4px; }
+  .start-screen .ticket-chosen { top: 8px; }
+  .start-screen .ticket-name { font-size: clamp(22px,1.9vw,28px); }
+  .start-screen .picker-heading h2 { font-size: clamp(28px,2.6vw,38px); }
+  .start-screen .hero-art { max-width: min(100%,67vh); }
+  .start-screen .hero-title-row { font-size: min(8vw,11.5vh); }
+  .start-screen .hero-lead { font-size: clamp(14px,1.2vw,18px); }
+  .start-screen .hero-art { margin-top: 1.2vh; }
+  .start-screen .start-action { padding-top: 12px; }
+  .start-screen .home-footnote { margin-top: 10px; }
+  .start-screen .home-main:has(.saved-docket) .hero-art { max-width: min(100%, 57vh); }
+  @container (width < 625px) {
+    .start-screen .ticket-good-name { font-size: clamp(11px, 2.4cqw, 13px); }
+    .start-screen .ticket-good { display: flex; gap: 2px; }
+    .start-screen .ticket-good svg { width: clamp(22px,5cqw,30px); }
+    .start-screen .ticket-good-words { line-height: 1.18; }
+    .start-screen .ticket-good-price span { display: block; }
+    .start-screen .ticket-good-price span + span::before { content: none; }
+  }
+}
+@container (width < 550px) {
+  .help-dialog .manual-events-table :is(thead,tbody) :is(th,td) { padding: 7px 3px; }
+}
+@container (width < 330px) {
+  .help-dialog .manual-events-table :is(thead,tbody) :is(th,td) { padding-inline: 1px; font-size: 11px; }
+  .help-dialog .manual-events-table td { font-size: 12px; }
+  .help-dialog .table-event .kind-dot { display: none; }
+}
+@media (max-width: 560px) {
+  .start-screen .home-plan { width: 100%; }
+  .home-plan legend { float: none; line-height: 1.6; margin-bottom: 4px; }
+  .home-plan .plan-options { gap: 4px; }
+  .home-plan .plan-note { font-size: 12px; gap: 4px; }
+  .start-screen .ticket-body { padding: 10px 6px; }
+  .start-screen .ticket-head { padding-left: 42px; }
+  .start-screen .ticket-good-name { font-size: clamp(11px,3.1vw,13px); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-plan button[aria-pressed="false"]:hover { background: var(--accent-soft); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-screen .window-goods, .start-screen .store-ticket,
+  .start-screen .ticket-chosen, .start-screen .btn { transition: none; transform: none; }
+}

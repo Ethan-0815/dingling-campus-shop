@@ -1,0 +1,33 @@
+{
+  "name": "dingling-campus-shop",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:regression": "node --test --test-reporter=spec scripts/regression.mjs",
+    "test:layout": "node scripts/check-layout.mjs",
+    "simulate": "node scripts/simulate-balance.mjs",
+    "simulate:v2": "node scripts/simulate-v2.mjs",
+    "test:v2": "node --test --test-reporter=spec scripts/play-v2.mjs scripts/simulate-v2.test.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource/zcool-kuaile": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

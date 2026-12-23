@@ -1,0 +1,91 @@
+.receipt-totals {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px clamp(16px, 2vw, 32px);
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1.5px dashed var(--line-strong);
+  font-weight: 700;
+  font-size: clamp(12px, 1vw, 16px);
+}
+
+.receipt-totals strong {
+  display: inline-block;
+  vertical-align: middle;
+  font: 700 clamp(24px, 2.1vw, 36px)/1.1 var(--font-num);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.receipt-totals .is-profit { color: var(--mint-ink); }
+.receipt-totals .is-loss, .balance-row strong.debt-due, .receipt-totals b { color: var(--seal-strong); }
+.receipt-totals span, .receipt-totals b { display: inline-block; margin-left: 8px; }
+.receipt-totals p { flex: 1 1 220px; line-height: 1.6; color: var(--ink-soft); }
+.receipt-sales-table td small { display: block; font-size: 11px; color: var(--seal-strong); }
+
+.receipt-cashbridge .cashbridge-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.receipt-cashbridge .cashbridge-node strong, .summary-grid :is(.balance-row,.account-row) strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.receipt-dialog .receipt-final-grid { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
+.receipt-dialog .receipt-final-grid dd { overflow-wrap: anywhere; white-space: normal; }
+.receipt-dialog .receipt-title, .summary-grid .final-ledger-head h2 { text-wrap: balance; }
+.week-ledger .week-ledger-head { align-items: center; flex-wrap: wrap; }
+.week-nav { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 13px; }
+.week-nav .btn { padding: 5px 3px; font-size: 13px; min-height: 32px; }
+.week-nav .btn:disabled { opacity: .45; }
+.week-ledger .week-empty { text-align: center; padding-block: 20px; }
+.summary-screen .summary-days-stamp span { width: auto; min-width: 23px; padding-inline: 3px; }
+
+@media (max-width: 460px) {
+  .receipt-dialog .receipt-totals { gap: 6px 12px; }
+  .receipt-totals > div:nth-child(-n+2) strong { display: block; }
+  .receipt-dialog .receipt-sales-table :is(td,th) { padding-inline: 1px; }
+  .receipt-dialog .receipt-sales-table td small { font-size: 10px; }
+  .receipt-dialog .receipt-stock-line .stock-equation { flex-basis: 100%; justify-content: flex-start; }
+  .summary-screen .week-event svg { display: none; }
+}
+
+@media (min-width: 960px) and (min-aspect-ratio: 1/1) {
+  .receipt-dialog .receipt-final-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .receipt-dialog .receipt-subtitle { padding-right: 100px; }
+  .summary-grid .account-row, .summary-grid .balance-row { padding-block: clamp(2px, .5vh, 7px); }
+  .summary-grid .account-row--profit, .summary-grid .balance-row--total { padding-block: 5px; }
+  .summary-grid :is(.final-accounts,.final-balance-sheet) {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    column-gap: clamp(12px,1.6vw,28px);
+  }
+  .summary-grid :is(.account-row--profit,.balance-row--total) { grid-column: 1 / -1; }
+  .summary-grid :is(.account-row,.balance-row) { gap: 4px; }
+  .summary-grid .balance-row small { display: block; margin: 0; }
+  .summary-grid .final-check > div { flex: 1; }
+  @media (max-height: 800px) {
+    .summary-grid :is(.balance-row,.account-row) { padding-block: 2px; }
+    .summary-grid :is(.balance-row,.account-row):not(.account-row--profit) strong { font-size: 17px; }
+    .summary-grid .account-row--profit strong { font-size: 30px; }
+    .summary-grid .week-ledger-head { padding-block: 4px; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .receipt-dialog[data-restored="false"] .receipt-totals strong,
+  .summary-screen[data-restored="false"] .account-row--profit strong {
+    animation: ledger-amount 240ms var(--ease-out);
+    transform-origin: left center;
+  }
+}
+
+@keyframes ledger-amount {
+  from { transform: scale(.96); opacity: .8; }
+}
+
+[data-restored="true"] :is(.receipt-stamp, .summary-seal-block),
+html[data-keyboard] :is(.receipt-totals, .account-row--profit) strong { animation: none; }
